@@ -248,7 +248,7 @@ def analyze_windows_structure_recursive(
     name = os.path.basename(abs_path) or abs_path
     is_dir = os.path.isdir(abs_path)
 
-    # Защита от повторного посещения каталогов.
+    # Protection against revisiting directories.
     if is_dir:
         normalized_path = os.path.normcase(os.path.realpath(abs_path))
 
@@ -269,7 +269,7 @@ def analyze_windows_structure_recursive(
     if level == 0 or _match_pattern(name, pattern):
         results.append((level, item_type, abs_path))
 
-    # Ограничиваем глубину рекурсивного обхода.
+    # We limit the depth of the recursive traversal.
     if is_dir and level < max_depth:
         elements = utils.safe_windows_listdir(abs_path)
 
