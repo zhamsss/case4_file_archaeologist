@@ -225,16 +225,37 @@ def recursive_path_explorer(
 
 
 def analyze_windows_structure_recursive(
-    path: str, pattern: str = "*", level: int = 0
+    path: str,
+    pattern: str = "*",
+    level: int = 0,
+    max_depth: int = 5,
+    visited: Optional[Set[str]] = None,
 ) -> List[Tuple[int, str, str]]:
+    if visited is None:
+        visited = set()
+
     results: List[Tuple[int, str, str]] = []
+
     valid, _ = utils.validate_windows_path(path)
-    if not valid or not os.path.exists(path):
+    if not valid:
         return results
 
     abs_path = os.path.abspath(path)
+
+    if not os.path.exists(abs_path):
+        return results
+
     name = os.path.basename(abs_path) or abs_path
     is_dir = os.path.isdir(abs_path)
+
+    # Защита от повторного посещения каталогов.
+    if is_dir:
+        normalized_path = os.path.normcase(os.path.realpath(abs_path))
+
+        if normalized_path in visited:
+            return results
+
+        visited.add(normalized_path)
 
     if _is_windows_system_entry(name):
         item_type = "SYSTEM"
@@ -248,13 +269,20 @@ def analyze_windows_structure_recursive(
     if level == 0 or _match_pattern(name, pattern):
         results.append((level, item_type, abs_path))
 
-    if is_dir:
+    # Ограничиваем глубину рекурсивного обхода.
+    if is_dir and level < max_depth:
         elements = utils.safe_windows_listdir(abs_path)
+
         for child_name in elements:
             child_path = os.path.join(abs_path, child_name)
+
             results.extend(
                 analyze_windows_structure_recursive(
-                    child_path, pattern=pattern, level=level + 1
+                    child_path,
+                    pattern=pattern,
+                    level=level + 1,
+                    max_depth=max_depth,
+                    visited=visited,
                 )
             )
 
