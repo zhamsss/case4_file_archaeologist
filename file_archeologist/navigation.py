@@ -201,7 +201,9 @@ def build_windows_tree_recursive(
 
 
 def recursive_path_explorer(
-    start_path: str, history: Optional[List[str]] = None
+    start_path: str,
+    history: Optional[List[str]] = None,
+    max_depth: int = 100,
 ) -> Generator[Tuple[str, List[str]], None, None]:
     if history is None:
         history = []
@@ -217,7 +219,8 @@ def recursive_path_explorer(
 
     history.append(abs_path)
     yield abs_path, list(history)
-
+    if max_depth <= 0:
+        return
     elements = utils.safe_windows_listdir(abs_path)
     for name in elements:
         full_path = os.path.join(abs_path, name)
@@ -229,7 +232,7 @@ def recursive_path_explorer(
 
             sub_explored = False
             for next_path, current_history in recursive_path_explorer(
-                full_path, history
+                full_path, history, max_depth=max_depth - 1
             ):
                 sub_explored = True
                 yield next_path, current_history
