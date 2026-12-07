@@ -284,7 +284,7 @@ def analyze_windows_structure_recursive(
         results.append((level, item_type, abs_path))
 
     # We limit the depth of the recursive traversal.
-    if is_dir and level < max_depth:
+    if is_dir and level < max_depth and not _is_reparse_point(abs_path):
         elements = utils.safe_windows_listdir(abs_path)
 
         for child_name in elements:
