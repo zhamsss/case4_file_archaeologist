@@ -299,7 +299,7 @@ def analyze_windows_structure_recursive(
     is_dir = os.path.isdir(abs_path)
 
     # Protection against revisiting directories.
-    if is_dir:
+    if is_dir and not _is_reparse_point(abs_path):
         normalized_path = os.path.normcase(os.path.realpath(abs_path))
 
         if normalized_path in visited:
