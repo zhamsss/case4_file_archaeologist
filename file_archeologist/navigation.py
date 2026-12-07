@@ -4,6 +4,7 @@ import string
 from typing import Any, Dict, Generator, List, Optional, Set, Tuple
 import utils
 import stat
+from fnmatch import fnmatchcase
 
 PathString = str
 
@@ -21,21 +22,8 @@ SYSTEM_DIRS = {
 def _is_windows_system_entry(name: str) -> bool:
     return name.lower() in SYSTEM_DIRS
 
-
 def _match_pattern(name: str, pattern: str) -> bool:
-    name_low = name.lower()
-    pat_low = pattern.lower()
-
-    if pat_low == "*":
-        return True
-    if pat_low.startswith("*") and pat_low.endswith("*") and len(pat_low) > 2:
-        return pat_low[1:-1] in name_low
-    if pat_low.startswith("*"):
-        return name_low.endswith(pat_low[1:])
-    if pat_low.endswith("*"):
-        return name_low.startswith(pat_low[:-1])
-    return name_low == pat_low
-
+    return fnmatchcase(name.lower(), pattern.lower())
 
 def get_current_drive() -> str:
     drive, _ = os.path.splitdrive(os.getcwd())
