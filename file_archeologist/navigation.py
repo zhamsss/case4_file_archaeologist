@@ -92,6 +92,8 @@ def list_directory(path: str) -> Tuple[bool, List[Dict[str, Any]]]:
                 "size": size,
                 "modified": modified_str,
                 "hidden": utils.is_hidden_windows_file(full_path),
+                "system": bool(attributes & stat.FILE_ATTRIBUTE_SYSTEM),
+                "readonly": bool(attributes & stat.FILE_ATTRIBUTE_READONLY),
             }
         )
 
