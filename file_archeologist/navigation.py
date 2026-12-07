@@ -247,7 +247,7 @@ def recursive_path_explorer(
 
     abs_path = os.path.abspath(start_path)
 
-    if abs_path in history:
+    if os.path.normcase(abs_path) in map(os.path.normcase, history):
         return
 
     history.append(abs_path)
