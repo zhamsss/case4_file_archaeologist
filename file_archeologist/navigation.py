@@ -200,11 +200,27 @@ def build_windows_tree_recursive(
     return tree
 
 
+def _navigate_history(
+    history: List[str],
+) -> Generator[Tuple[str, List[str]], Optional[str], None]:
+    index = len(history) - 1
+
+    while True:
+        command = yield history[index], list(history)
+
+        if command == "back":
+            index = max(0, index - 1)
+        elif command == "forward":
+            index = min(len(history) - 1, index + 1)
+        else:
+            return
+
+
 def recursive_path_explorer(
     start_path: str,
     history: Optional[List[str]] = None,
     max_depth: int = 100,
-) -> Generator[Tuple[str, List[str]], None, None]:
+) -> Generator[Tuple[str, List[str]], Optional[str], None]:
     if history is None:
         history = []
 
@@ -218,7 +234,7 @@ def recursive_path_explorer(
         return
 
     history.append(abs_path)
-    yield abs_path, list(history)
+    yield from _navigate_history(history)
     if max_depth <= 0:
         return
     elements = utils.safe_windows_listdir(abs_path)
@@ -230,16 +246,15 @@ def recursive_path_explorer(
             if _is_windows_system_entry(name):
                 continue
 
-            sub_explored = False
-            for next_path, current_history in recursive_path_explorer(
-                full_path, history, max_depth=max_depth - 1
-            ):
-                sub_explored = True
-                yield next_path, current_history
+            previous_length = len(history)
 
-            if sub_explored:
+            yield from recursive_path_explorer(
+                full_path, history, max_depth=max_depth - 1
+            )
+
+            if len(history) > previous_length:
                 history.append(abs_path)
-                yield abs_path, list(history)
+                yield from _navigate_history(history)
 
 
 def analyze_windows_structure_recursive(
