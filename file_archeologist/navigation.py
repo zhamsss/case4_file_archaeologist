@@ -25,6 +25,15 @@ def _is_windows_system_entry(name: str) -> bool:
 def _match_pattern(name: str, pattern: str) -> bool:
     return fnmatchcase(name.lower(), pattern.lower())
 
+def _is_reparse_point(path: str) -> bool:
+    try:
+        attributes = getattr(os.lstat(path), "st_file_attributes", 0)
+        return os.path.islink(path) or bool(
+            attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT
+        )
+    except OSError:
+        return True
+
 def get_current_drive() -> str:
     drive, _ = os.path.splitdrive(os.getcwd())
     return drive if drive else "C:"
