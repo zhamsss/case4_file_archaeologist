@@ -139,8 +139,8 @@ def validate_windows_path_recursive(
     path: PathString, depth: int = 0
 ) -> Tuple[bool, List[str]]:
     """
-    Рекурсивная проверка пути и всех его родительских каталогов в Windows
-    Возвращает (валидность, список проблемных участков пути)
+    Recursive validation of a path and all its parent directories in Windows
+    Returns (validity, list of problematic parts of the path)
     """
     path_str = str(path)
 
@@ -176,7 +176,7 @@ def collect_windows_metadata_recursive(
     path: PathString, max_depth: int = 10
 ) -> Dict[str, Any]:
     """
-    Рекурсивный сбор метаданных файловой системы Windows
+    Recursive collection of Windows file system metadata
     """
     root_path = str(path)
     level_stats: Dict[int, Dict[str, int]] = {}
@@ -269,7 +269,7 @@ def resolve_long_paths_recursive(
     _depth: int = 0,
 ) -> str:
     """
-    Рекурсивное преобразование длинных путей Windows с поддержкой UNC
+    Recursive conversion of long Windows paths with UNC support
     """
     path_str = str(path)
 
