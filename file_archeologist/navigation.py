@@ -83,6 +83,7 @@ def list_directory(path: str) -> Tuple[bool, List[Dict[str, Any]]]:
         except OSError:
             size = 0
             modified_str = "unknown"
+            attributes = 0
 
         result.append(
             {
