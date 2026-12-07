@@ -105,9 +105,9 @@ def format_directory_output(items: List[Dict[str, Any]]) -> None:
         print("Каталог пуст или недоступен.")
         return
 
-    fmt = "{:<40} | {:<10} | {:<12} | {:<12} | {:<8}"
-    print(fmt.format("Имя", "Тип", "Размер", "Изменен", "Скрытый"))
-    print("-" * 90)
+    fmt = "{:<40} | {:<10} | {:<12} | {:<12} | {:<8} | {:<10}"
+    print(fmt.format("Имя", "Тип", "Размер", "Изменен", "Скрытый", "Системный"))
+    print("-" * 103)
 
     for item in items:
         size_str = (
