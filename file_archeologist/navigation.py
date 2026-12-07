@@ -62,6 +62,11 @@ def list_directory(path: str) -> Tuple[bool, List[Dict[str, Any]]]:
         return False, []
 
     elements = utils.safe_windows_listdir(path)
+    if not elements:
+        try:
+            elements = os.listdir(path)
+        except OSError:
+            return False, []
     result = []
 
     for name in elements:
