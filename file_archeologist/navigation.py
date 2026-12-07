@@ -3,6 +3,7 @@ import os
 import string
 from typing import Any, Dict, Generator, List, Optional, Set, Tuple
 import utils
+import stat
 
 PathString = str
 
@@ -75,6 +76,7 @@ def list_directory(path: str) -> Tuple[bool, List[Dict[str, Any]]]:
 
         try:
             stat_info = os.stat(full_path)
+            attributes = getattr(stat_info, "st_file_attributes", 0)
             size = 0 if is_dir else stat_info.st_size
             mod_time = datetime.datetime.fromtimestamp(stat_info.st_mtime)
             modified_str = mod_time.strftime("%Y-%m-%d")
