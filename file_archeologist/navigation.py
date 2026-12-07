@@ -238,6 +238,7 @@ def recursive_path_explorer(
                 yield next_path, current_history
 
             if sub_explored:
+                history.append(abs_path)
                 yield abs_path, list(history)
 
 
