@@ -116,6 +116,7 @@ def format_directory_output(items: List[Dict[str, Any]]) -> None:
             else "<DIR>"
         )
         hidden_str = "Да" if item["hidden"] else "Нет"
+        system_str = "Да" if item.get("system", False) else "Нет"
         print(
             fmt.format(
                 item["name"][:38],
