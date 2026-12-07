@@ -221,6 +221,8 @@ def recursive_path_explorer(
     elements = utils.safe_windows_listdir(abs_path)
     for name in elements:
         full_path = os.path.join(abs_path, name)
+        if _is_reparse_point(full_path):
+            continue
         if os.path.isdir(full_path):
             if _is_windows_system_entry(name):
                 continue
