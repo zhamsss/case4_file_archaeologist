@@ -124,6 +124,7 @@ def format_directory_output(items: List[Dict[str, Any]]) -> None:
                 size_str,
                 item["modified"],
                 hidden_str,
+                system_str,
             )
         )
 
