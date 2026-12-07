@@ -19,8 +19,25 @@ SYSTEM_DIRS = {
 }
 
 
-def _is_windows_system_entry(name: str) -> bool:
-    return name.lower() in SYSTEM_DIRS
+def _is_windows_system_entry(path: str) -> bool:
+    try:
+        info = os.lstat(path)
+        attributes = getattr(info, "st_file_attributes", 0)
+
+        if attributes & stat.FILE_ATTRIBUTE_SYSTEM:
+            return True
+
+    except OSError:
+        return False
+
+    parent = os.path.dirname(path)
+    name = os.path.basename(path).lower()
+
+    return (
+        os.path.isdir(path)
+        and os.path.dirname(parent) == parent
+        and name in SYSTEM_DIRS
+    )
 
 def _match_pattern(name: str, pattern: str) -> bool:
     return fnmatchcase(name.lower(), pattern.lower())
@@ -187,7 +204,7 @@ def build_windows_tree_recursive(
             continue
             
         if os.path.isdir(full_path):
-            if _is_windows_system_entry(name):
+            if _is_windows_system_entry(full_path):
                 continue
             child_node = build_windows_tree_recursive(
                 full_path, depth=depth + 1, max_depth=max_depth
@@ -243,7 +260,7 @@ def recursive_path_explorer(
         if _is_reparse_point(full_path):
             continue
         if os.path.isdir(full_path):
-            if _is_windows_system_entry(name):
+            if _is_windows_system_entry(full_path):
                 continue
 
             previous_length = len(history)
@@ -290,7 +307,7 @@ def analyze_windows_structure_recursive(
 
         visited.add(normalized_path)
 
-    if _is_windows_system_entry(name):
+    if _is_windows_system_entry(abs_path):
         item_type = "SYSTEM"
     elif utils.is_hidden_windows_file(abs_path):
         item_type = "HIDDEN"
