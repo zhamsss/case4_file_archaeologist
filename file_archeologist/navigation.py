@@ -30,10 +30,16 @@ def list_available_drives() -> List[str]:
 def list_directory(path: str) -> Tuple[bool, List[Dict[str, Any]]]:
     """Get the contents of a Windows directory."""
     valid, _ = utils.validate_windows_path(path)
-    if not valid:
+    if not valid or not os.path.isdir(path):
         return False, []
 
     elements = utils.safe_windows_listdir(path)
+    if not elements:
+        try:
+            elements = os.listdir(path)
+        except OSError:
+            return False, []
+
     result = []
 
     for name in elements:
