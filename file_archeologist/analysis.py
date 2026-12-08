@@ -9,7 +9,6 @@ import navigation
 import utils
 
 
-
 def count_files(path: str) -> Tuple[bool, int]:
     success, items = navigation.list_directory(path)
     if not success:
