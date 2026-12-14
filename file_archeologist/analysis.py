@@ -141,7 +141,7 @@ def show_windows_directory_stats(path: str) -> bool:
         sorted_list = sorted(type_stats.items(), key=lambda x: x[1]["size"], reverse=True)
         for ext, data in sorted_list[:5]:
             size_str = utils.format_size(data["size"])
-            print(f"  {ext:<12} | Файлов: {data['count']:<5} | Вес: {size_str}")
+            print(f"  {ext} | Файлов: {data['count']} | Вес: {size_str}")
     else:
         print("\nНе удалось собрать статистику по расширениям.")
 
