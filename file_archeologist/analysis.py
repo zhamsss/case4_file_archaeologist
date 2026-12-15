@@ -11,7 +11,7 @@ def count_files(path: str) -> Tuple[bool, int]:
 
     total_files = 0
     for item in items:
-        if item.get("hidden", False):
+        if item.get("system", False):
             continue
 
         if item["type"] == "file":
