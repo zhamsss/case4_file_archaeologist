@@ -63,7 +63,7 @@ def analyze_windows_file_types(path: str) -> Tuple[bool, Dict[str, Dict[str, Any
             return False 
 
         for item in items:
-            if item.get("hidden", False):
+            if item.get("system", False):
                 continue
             full_path = os.path.join(current_path, item["name"])
             if os.path.islink(full_path):
