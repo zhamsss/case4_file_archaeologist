@@ -102,7 +102,7 @@ def get_windows_file_attributes_stats(path: str) -> Dict[str, int]:
         for item in items:
             full_path = os.path.join(current_path, item["name"])
             
-            if os.path.islink(full_path):
+            if os.path.islink(full_path) or os.path.isjunction(full_path):
                 continue
 
             if item.get("hidden", False):
