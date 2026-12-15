@@ -19,7 +19,7 @@ def count_files(path: str) -> Tuple[bool, int]:
         elif item["type"] == "directory":
             full_path = os.path.join(path, item["name"])
             
-            if not os.path.islink(full_path):
+            if not os.path.islink(full_path) and not os.path.isjunction(full_path):
                 sub_success, sub_count = count_files(full_path)
                 
                 if not sub_success:
@@ -40,7 +40,7 @@ def count_bytes(path: str) -> Tuple[bool, int]:
             continue
 
         full_path = os.path.join(path, item["name"])
-        if os.path.islink(full_path):
+        if os.path.islink(full_path) or os.path.isjunction(full_path):
             continue
 
         if item["type"] == "file":
