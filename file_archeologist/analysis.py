@@ -66,7 +66,7 @@ def analyze_windows_file_types(path: str) -> Tuple[bool, Dict[str, Dict[str, Any
             if item.get("system", False):
                 continue
             full_path = os.path.join(current_path, item["name"])
-            if os.path.islink(full_path):
+            if os.path.islink(full_path) or os.path.isjunction(full_path):
                 continue
 
             if item["type"] == "file":
