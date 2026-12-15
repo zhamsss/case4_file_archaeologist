@@ -36,7 +36,7 @@ def count_bytes(path: str) -> Tuple[bool, int]:
 
     total_bytes = 0
     for item in items:
-        if item.get("hidden", False):
+        if item.get("system", False):
             continue
 
         full_path = os.path.join(path, item["name"])
