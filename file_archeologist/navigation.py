@@ -34,11 +34,11 @@ def list_available_drives() -> List[str]:
 
 def list_directory(path: str) -> Tuple[bool, List[Dict[str, Any]]]:
     # Check the path and read the directory contents.
-    valid, _ = utils.validate_windows_path(path)
+    valid, _ = utils.validate_windows_path(path) # TRUE/ FALSE
     if not valid or not os.path.isdir(path):
         return False, []
 
-    elements = utils.safe_windows_listdir(path)
+    elements = utils.safe_windows_listdir(path) # Get directory contents
     if not elements:
         # Distinguish an empty directory from an access error.
         try:
@@ -48,16 +48,16 @@ def list_directory(path: str) -> Tuple[bool, List[Dict[str, Any]]]:
 
     result = []
     for name in elements:
-        full_path = os.path.join(path, name)
-        is_dir = os.path.isdir(full_path)
+        full_path = os.path.join(path, name) # all path
+        is_dir = os.path.isdir(full_path) # directory or not
 
         if is_dir:
             item_type = "directory"
         else:
             item_type = "file"
 
-        try:
-            stat_info = os.stat(full_path)
+        try:   # Try to get file information
+            stat_info = os.stat(full_path) # all information abaut full_path
             attributes = getattr(stat_info, "st_file_attributes", 0)
 
             if is_dir:
@@ -136,10 +136,10 @@ def move_down(current_path: str, target_dir: str) -> Tuple[bool, str]:
     # Build the path to the target directory or drive.
     if ":" in target_dir:
         new_path = target_dir
-        if len(new_path) == 2 and new_path.endswith(":"):
+        if len(new_path) == 2 and new_path.endswith(":"): # Check for a bare drive letter
             new_path += "\\"
     else:
-        new_path = os.path.join(current_path, target_dir)
+        new_path = os.path.join(current_path, target_dir) # Build the target path
 
     valid, _ = utils.validate_windows_path(new_path)
     if valid and os.path.isdir(new_path):
