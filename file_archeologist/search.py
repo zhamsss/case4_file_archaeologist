@@ -6,7 +6,7 @@ import navigation
 import utils
 
 
-def find_files_windows(
+def find_win_files(
     pattern: str, path: str, case_sensitive: bool = False
 ) -> List[str]:
     valid, _ = utils.validate_windows_path(path)
@@ -14,51 +14,51 @@ def find_files_windows(
         return []
 
     ok, total_files = analysis.count_files(path)
-    results: List[str] = []
+    res: List[str] = []
 
     if case_sensitive:
-        search_pattern = pattern
+        srch_ptn = pattern
     else:
-        search_pattern = pattern.lower()
+        srch_ptn = pattern.lower()
 
-    def search_dir(current_path: str) -> int:
-        success, items = navigation.list_directory(current_path)
+    def srch_dir(curr_path: str) -> int:
+        success, items = navigation.list_directory(curr_path)
         if not success:
             return 0
 
-        count = 0
+        cnt = 0
         for item in items:
             if item["hidden"] and item["type"] == "directory":
                 continue
 
-            full_path = os.path.join(current_path, item["name"])
+            full_path = os.path.join(curr_path, item["name"])
             if os.path.islink(full_path):
                 continue
 
             if item["type"] == "file":
-                count += 1
+                cnt += 1
                 if case_sensitive:
                     name = item["name"]
                 else:
                     name = item["name"].lower()
 
-                if fnmatch.fnmatch(name, search_pattern):
-                    results.append(full_path)
+                if fnmatch.fnmatch(name, srch_ptn):
+                    res.append(full_path)
 
             elif item["type"] == "directory":
-                count += search_dir(full_path)
+                cnt += srch_dir(full_path)
 
-        return count
+        return cnt
 
-    processed = search_dir(path)
+    proc_cnt = srch_dir(path)
 
     if ok and total_files > 0:
-        print(f"Проверено файлов: {processed} из {total_files}")
+        print(f"Проверено файлов: {proc_cnt} из {total_files}")
 
-    return results
+    return res
 
 
-def find_by_windows_extension(extensions: List[str], path: str) -> List[str]:
+def find_win_ext_files(extensions: List[str], path: str) -> List[str]:
     valid, _ = utils.validate_windows_path(path)
     if not valid or not extensions:
         return []
@@ -74,18 +74,18 @@ def find_by_windows_extension(extensions: List[str], path: str) -> List[str]:
 
     ok, type_stats = analysis.analyze_windows_file_types(path)
     if ok:
-        found_in_stats = False
+        has_ext = False
         for ext in norm_exts:
             if ext in type_stats:
-                found_in_stats = True
+                has_ext = True
                 break
-        if not found_in_stats:
+        if not has_ext:
             return []
 
-    results: List[str] = []
+    res: List[str] = []
 
-    def search_dir(current_path: str) -> None:
-        success, items = navigation.list_directory(current_path)
+    def srch_dir(curr_path: str) -> None:
+        success, items = navigation.list_directory(curr_path)
         if not success:
             return
 
@@ -93,23 +93,23 @@ def find_by_windows_extension(extensions: List[str], path: str) -> List[str]:
             if item["hidden"] and item["type"] == "directory":
                 continue
 
-            full_path = os.path.join(current_path, item["name"])
+            full_path = os.path.join(curr_path, item["name"])
             if os.path.islink(full_path):
                 continue
 
             if item["type"] == "file":
                 _, file_ext = os.path.splitext(item["name"].lower())
                 if file_ext in norm_exts:
-                    results.append(full_path)
+                    res.append(full_path)
 
             elif item["type"] == "directory":
-                search_dir(full_path)
+                srch_dir(full_path)
 
-    search_dir(path)
-    return results
+    srch_dir(path)
+    return res
 
 
-def find_large_files_windows(
+def find_large_win_files(
     min_size_mb: float, path: str
 ) -> List[Dict[str, Any]]:
     valid, _ = utils.validate_windows_path(path)
@@ -121,10 +121,10 @@ def find_large_files_windows(
     if ok and total_bytes < min_bytes:
         return []
 
-    results: List[Dict[str, Any]] = []
+    res: List[Dict[str, Any]] = []
 
-    def search_dir(current_path: str) -> None:
-        success, items = navigation.list_directory(current_path)
+    def srch_dir(curr_path: str) -> None:
+        success, items = navigation.list_directory(curr_path)
         if not success:
             return
 
@@ -132,7 +132,7 @@ def find_large_files_windows(
             if item["hidden"] and item["type"] == "directory":
                 continue
 
-            full_path = os.path.join(current_path, item["name"])
+            full_path = os.path.join(curr_path, item["name"])
             if os.path.islink(full_path):
                 continue
 
@@ -141,7 +141,7 @@ def find_large_files_windows(
                 if not ext:
                     ext = "no_extension"
 
-                results.append({
+                res.append({
                     "path": full_path,
                     "size_bytes": item["size"],
                     "size_mb": round(item["size"] / (1024 * 1024), 2),
@@ -149,33 +149,33 @@ def find_large_files_windows(
                 })
 
             elif item["type"] == "directory":
-                search_dir(full_path)
+                srch_dir(full_path)
 
-    search_dir(path)
-    return results
+    srch_dir(path)
+    return res
 
 
-def find_windows_system_files(path: str) -> List[str]:
-    special_folders = navigation.get_windows_special_folders()
-    win_dir = special_folders.get("Windows", "C:\\Windows")
+def find_win_sys_files(path: str) -> List[str]:
+    spec_dirs = navigation.get_windows_special_folders()
+    win_dir = spec_dirs.get("Windows", "C:\\Windows")
 
-    results: List[str] = []
+    res: List[str] = []
     if os.path.exists(win_dir):
-        results.extend(find_by_windows_extension([".exe", ".dll", ".sys"], win_dir))
+        res.extend(find_win_ext_files([".exe", ".dll", ".sys"], win_dir))
 
     if os.path.abspath(path).lower() != os.path.abspath(win_dir).lower():
-        results.extend(find_by_windows_extension([".exe", ".dll", ".sys"], path))
+        res.extend(find_win_ext_files([".exe", ".dll", ".sys"], path))
 
-    return results
+    return res
 
 
-def format_windows_search_results(results: List[Any], search_type: str) -> None:
-    print(f"\n--- Результаты поиска ({search_type}) ---")
-    if not results:
+def fmt_win_search_res(res: List[Any], srch_type: str) -> None:
+    print(f"\n--- Результаты поиска ({srch_type}) ---")
+    if not res:
         print("Ничего не найдено.")
         return
 
-    for i, item in enumerate(results, 1):
+    for i, item in enumerate(res, 1):
         if isinstance(item, dict):
             size_str = utils.format_size(item["size_bytes"])
             print(f"{i}. {item['path']} | Размер: {size_str} ({item['size_mb']} MB) | Тип: {item['type']}")
@@ -184,10 +184,10 @@ def format_windows_search_results(results: List[Any], search_type: str) -> None:
             stats = analysis.get_windows_file_attributes_stats(parent_dir)
             print(f"{i}. {item} (скрытых: {stats['hidden']}, системных: {stats['system']})")
 
-    print(f"Всего найдено: {len(results)}\n")
+    print(f"Всего найдено: {len(res)}\n")
 
 
-def search_menu_handler(current_path: str) -> bool:
+def search_menu_hndlr(curr_path: str) -> bool:
     print("\n=== ПОДСИСТЕМА ПОИСКА ===")
     print("1. Поиск по маске (например: *report*?.txt)")
     print("2. Поиск по расширениям (например: exe, dll)")
@@ -199,11 +199,11 @@ def search_menu_handler(current_path: str) -> bool:
 
     match choice:
         case "1":
-            pattern = input("Введите маску: ").strip()
+            ptn = input("Введите маску: ").strip()
             ans = input("Учитывать регистр? (y/n): ").strip().lower()
             case_flag = ans == "y"
-            res = find_files_windows(pattern, current_path, case_flag)
-            format_windows_search_results(res, "По маске")
+            res = find_win_files(ptn, curr_path, case_flag)
+            fmt_win_search_res(res, "По маске")
 
         case "2":
             raw = input("Введите расширения через запятую: ")
@@ -211,20 +211,20 @@ def search_menu_handler(current_path: str) -> bool:
             for x in raw.split(","):
                 if x.strip():
                     exts.append(x.strip())
-            res = find_by_windows_extension(exts, current_path)
-            format_windows_search_results(res, "По расширениям")
+            res = find_win_ext_files(exts, curr_path)
+            fmt_win_search_res(res, "По расширениям")
 
         case "3":
             try:
                 size = float(input("Минимальный размер в MB: ").strip())
-                res = find_large_files_windows(size, current_path)
-                format_windows_search_results(res, "Крупные файлы")
+                res = find_large_win_files(size, curr_path)
+                fmt_win_search_res(res, "Крупные файлы")
             except ValueError:
                 print("Ошибка: введите число.")
 
         case "4":
-            res = find_windows_system_files(current_path)
-            format_windows_search_results(res, "Системные файлы")
+            res = find_win_sys_files(curr_path)
+            fmt_win_search_res(res, "Системные файлы")
 
         case "0":
             return False
